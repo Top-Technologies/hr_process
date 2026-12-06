@@ -8,3 +8,7 @@ access_hr_promotion_admin,hr.promotion.admin,model_hr_promotion,hr.group_hr_mana
 access_hr_disciplinary_user,hr.disciplinary.user,model_hr_disciplinary_action,base.group_user,1,1,1,0
 access_hr_disciplinary_officer,hr.disciplinary.officer,model_hr_disciplinary_action,hr.group_hr_user,1,1,1,1
 access_hr_disciplinary_admin,hr.disciplinary.admin,model_hr_disciplinary_action,hr.group_hr_manager,1,1,1,1
+access_hr_disciplinary_offense_user,hr.disciplinary.offense.user,model_hr_disciplinary_offense,base.group_user,1,0,0,0
+access_hr_disciplinary_offense_manager,hr.disciplinary.offense.manager,model_hr_disciplinary_offense,hr.group_hr_manager,1,1,1,1
+access_hr_disciplinary_sanction_user,hr.disciplinary.sanction.user,model_hr_disciplinary_sanction,base.group_user,1,0,0,0
+access_hr_disciplinary_sanction_manager,hr.disciplinary.sanction.manager,model_hr_disciplinary_sanction,hr.group_hr_manager,1,1,1,1

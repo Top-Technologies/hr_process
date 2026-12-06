@@ -33,6 +33,7 @@ class HrTransfer(models.Model):
     new_job_id = fields.Many2one('hr.job', string='New Job Position', tracking=True)
     new_manager_id = fields.Many2one('hr.employee', string='New Manager', tracking=True)
     new_address_id = fields.Many2one('res.partner', string='New Work Location')
+    project_id = fields.Many2one('project.project', string='Project', tracking=True)
 
     state = fields.Selection([
         ('draft', 'Draft'),
@@ -46,6 +47,13 @@ class HrTransfer(models.Model):
 
     approved_by_id = fields.Many2one('res.users', string='Approved By', readonly=True, copy=False)
     approval_date = fields.Date(string='Approval Date', readonly=True, copy=False)
+
+    @api.constrains('project_id', 'company_id')
+    def _check_project_company(self):
+        for transfer in self:
+            project_company = transfer.project_id.company_id
+            if project_company and project_company != transfer.company_id:
+                raise ValidationError(_('Select a project from the transfer company or a shared project.'))
 
     @api.model_create_multi
     def create(self, vals_list):

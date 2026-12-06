@@ -69,5 +69,33 @@
             <field name="domain_force">[(1, '=', 1)]</field>
             <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
         </record>
+        <record id="rule_disciplinary_department_head" model="ir.rule">
+            <field name="name">Disciplinary: Department Head</field>
+            <field name="model_id" ref="model_hr_disciplinary_action"/>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="domain_force">[('department_id.manager_id.user_id', '=', user.id)]</field>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="rule_disciplinary_gm_read" model="ir.rule">
+            <field name="name">Disciplinary: GM Cases and Warning History</field>
+            <field name="model_id" ref="model_hr_disciplinary_action"/>
+            <field name="groups" eval="[(4, ref('group_disciplinary_gm'))]"/>
+            <field name="domain_force">['|', ('hr_submitted_by_id', '!=', False),
+                '&amp;', '&amp;', ('action_type', 'in', ('verbal', 'first_written', 'second_written', 'final_written')),
+                ('state', 'in', ('decided', 'closed')),
+                ('gm_history_visible', '=', True)]</field>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="rule_disciplinary_gm_write" model="ir.rule">
+            <field name="name">Disciplinary: GM Decision</field>
+            <field name="model_id" ref="model_hr_disciplinary_action"/>
+            <field name="groups" eval="[(4, ref('group_disciplinary_gm'))]"/>
+            <field name="domain_force">[('state', '=', 'gm_review'), ('hr_submitted_by_id', '!=', False)]</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
     </data>
 </odoo>

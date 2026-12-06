@@ -24,7 +24,7 @@
                     <group>
                         <group string="Employee &amp; Timing">
                             <field name="employee_id"/>
-                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="company_id" invisible="1"/>
                             <field name="transfer_type"/>
                             <field name="effective_date"/>
                         </group>
@@ -45,6 +45,8 @@
                             <field name="new_job_id"/>
                             <field name="new_manager_id" required="transfer_type == 'manager'"/>
                             <field name="new_address_id" required="transfer_type == 'location'"/>
+                            <field name="project_id" options="{'no_create': True}"
+                                   domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]"/>
                         </group>
                     </group>
                     <group string="Justification">

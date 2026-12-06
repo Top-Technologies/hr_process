@@ -23,7 +23,7 @@
                     <group>
                         <group string="Employee &amp; Type">
                             <field name="employee_id"/>
-                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="company_id" invisible="1"/>
                             <field name="process_type" widget="radio"/>
                             <field name="effective_date"/>
                         </group>
@@ -39,15 +39,36 @@
                             <field name="current_job_id"/>
                             <field name="current_job_title"/>
                             <field name="current_wage" widget="monetary"/>
+                            <field name="current_position_allowance" string="Position Allowance" readonly="1"/>
+                            <field name="current_responsibility_allowance" string="Responsibility Allowance" readonly="1"/>
+                            <field name="current_transportation_allowance" string="Transportation Allowance" readonly="1"/>
+                            <field name="current_project_allowance" string="Project Allowance" readonly="1"/>
+                            <field name="current_other_allowance" string="Other Allowance" readonly="1"/>
+                            <field name="current_house_allowance" string="House Allowance" readonly="1"/>
+                            <field name="current_social_contribution" string="Social Contribution Deduction" readonly="1"/>
+                            <field name="current_other_deduction" string="Other Deduction" readonly="1"/>
+                            <field name="current_cost_sharing_percentage" string="Cost Sharing" widget="percentage" readonly="1"/>
                         </group>
                         <group string="New Proposed Position &amp; Wage">
                             <field name="new_department_id"/>
                             <field name="new_job_id"/>
                             <field name="new_job_title"/>
-                            <field name="new_wage" widget="monetary"/>
+                            <field name="new_wage" widget="monetary" readonly="state in ('applied', 'rejected')"/>
                             <field name="salary_change_percentage" widget="percentage"/>
+                            <field name="new_position_allowance" string="Position Allowance" readonly="state not in ('draft', 'submitted')"/>
+                            <field name="new_responsibility_allowance" string="Responsibility Allowance" readonly="state not in ('draft', 'submitted')"/>
+                            <field name="new_transportation_allowance" string="Transportation Allowance" readonly="state not in ('draft', 'submitted')"/>
+                            <field name="new_project_allowance" string="Project Allowance" readonly="state not in ('draft', 'submitted')"/>
+                            <field name="new_other_allowance" string="Other Allowance" readonly="state not in ('draft', 'submitted')"/>
+                            <field name="new_house_allowance" string="House Allowance" readonly="state not in ('draft', 'submitted')"/>
+                            <field name="new_social_contribution" string="Social Contribution Deduction" readonly="state not in ('draft', 'submitted')"/>
+                            <field name="new_other_deduction" string="Other Deduction" readonly="state not in ('draft', 'submitted')"/>
+                            <field name="new_cost_sharing_percentage" string="Cost Sharing" widget="percentage" readonly="state not in ('draft', 'submitted')"/>
                         </group>
                     </group>
+                    <button name="action_load_payroll_values" type="object" string="Load Payroll Values"
+                            groups="hr.group_hr_user" class="btn-secondary"
+                            invisible="not id or state not in ('draft', 'submitted')"/>
                     <group string="Justification &amp; Appraisal">
                         <field name="justification" placeholder="State reason, KPI achievements, appraisal score, or organizational restructuring..."/>
                     </group>

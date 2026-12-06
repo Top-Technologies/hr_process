@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="disciplinary_offense_01" model="hr.disciplinary.offense">
+            <field name="code">01</field><field name="sequence">1</field>
+            <field name="name">Physically attacking an ACME employee during or after office hours, either within or outside ACME premises.</field>
+        </record>
+        <record id="disciplinary_offense_02" model="hr.disciplinary.offense">
+            <field name="code">02</field><field name="sequence">2</field>
+            <field name="name">Violence, threats or abuse (physical or verbal) against any ACME staff.</field>
+        </record>
+        <record id="disciplinary_offense_03" model="hr.disciplinary.offense">
+            <field name="code">03</field><field name="sequence">3</field>
+            <field name="name">Theft of ACME property or ACME-managed commodities.</field>
+        </record>
+        <record id="disciplinary_offense_04" model="hr.disciplinary.offense">
+            <field name="code">04</field><field name="sequence">4</field>
+            <field name="name">Malversation of ACME funds; corrupt conduct or fraudulent practices.</field>
+        </record>
+        <record id="disciplinary_offense_05" model="hr.disciplinary.offense">
+            <field name="code">05</field><field name="sequence">5</field>
+            <field name="name">Falsification of ACME records or documents.</field>
+        </record>
+        <record id="disciplinary_offense_06" model="hr.disciplinary.offense">
+            <field name="code">06</field><field name="sequence">6</field>
+            <field name="name">Engaging in employment for another company without the permission of the General Manager.</field>
+        </record>
+        <record id="disciplinary_offense_07" model="hr.disciplinary.offense">
+            <field name="code">07</field><field name="sequence">7</field>
+            <field name="name">Intentionally giving false testimony or refusing, without justifiable reason, to cooperate during an official investigation authorized by ACME.</field>
+        </record>
+        <record id="disciplinary_offense_08" model="hr.disciplinary.offense">
+            <field name="code">08</field><field name="sequence">8</field>
+            <field name="name">Unauthorized absence from work for five calendar days within 60 days, or failure to report for duty after Annual Leave or Leave without pay expires.</field>
+        </record>
+        <record id="disciplinary_offense_09" model="hr.disciplinary.offense">
+            <field name="code">09</field><field name="sequence">9</field>
+            <field name="name">Divulgence of confidential documents or information.</field>
+        </record>
+        <record id="disciplinary_offense_10" model="hr.disciplinary.offense">
+            <field name="code">10</field><field name="sequence">10</field>
+            <field name="name">Overturning or seriously damaging an ACME vehicle due to negligent driving.</field>
+        </record>
+        <record id="disciplinary_offense_11" model="hr.disciplinary.offense">
+            <field name="code">11</field><field name="sequence">11</field>
+            <field name="name">Taking liquor or drugs inside ACME premises, project areas or vehicles.</field>
+        </record>
+        <record id="disciplinary_offense_12" model="hr.disciplinary.offense">
+            <field name="code">12</field><field name="sequence">12</field>
+            <field name="name">Failure of line managers to notify ACME of the employment of a first-class relative.</field>
+        </record>
+        <record id="disciplinary_offense_13" model="hr.disciplinary.offense">
+            <field name="code">13</field><field name="sequence">13</field>
+            <field name="name">Causing damage to ACME's reputation.</field>
+        </record>
+        <record id="disciplinary_offense_14" model="hr.disciplinary.offense">
+            <field name="code">14</field><field name="sequence">14</field>
+            <field name="name">Insubordination, disrespect, disobedience, refusal to follow lawful orders of supervisors, or refusal to follow company policies.</field>
+        </record>
+        <record id="disciplinary_offense_15" model="hr.disciplinary.offense">
+            <field name="code">15</field><field name="sequence">15</field>
+            <field name="name">Participating in an unlawful stoppage of work or inciting other ACME employees to participate in such a work stoppage.</field>
+        </record>
+        <record id="disciplinary_offense_16" model="hr.disciplinary.offense">
+            <field name="code">16</field><field name="sequence">16</field>
+            <field name="name">Submission of false documents, including educational, work experience, medical bills, certificates, recommendations or reports.</field>
+        </record>
+        <record id="disciplinary_offense_17" model="hr.disciplinary.offense">
+            <field name="code">17</field><field name="sequence">17</field>
+            <field name="name">Reporting for work under the influence of liquor or prohibited drugs.</field>
+        </record>
+        <record id="disciplinary_offense_18" model="hr.disciplinary.offense">
+            <field name="code">18</field><field name="sequence">18</field>
+            <field name="name">Driving an ACME vehicle without authorization, or allowing an unauthorized ACME employee to drive an ACME vehicle.</field>
+        </record>
+        <record id="disciplinary_offense_19" model="hr.disciplinary.offense">
+            <field name="code">19</field><field name="sequence">19</field>
+            <field name="name">Unauthorized use of ACME's materials and equipment.</field>
+        </record>
+        <record id="disciplinary_offense_20" model="hr.disciplinary.offense">
+            <field name="code">20</field><field name="sequence">20</field>
+            <field name="name">Confirmed inappropriate customer handling by staff that causes disappointment to customers.</field>
+        </record>
+        <record id="disciplinary_offense_21" model="hr.disciplinary.offense">
+            <field name="code">21</field><field name="sequence">21</field>
+            <field name="name">Receiving a deficient performance rating in a performance evaluation, in addition to loss of annual increment.</field>
+        </record>
+        <record id="disciplinary_offense_22" model="hr.disciplinary.offense">
+            <field name="code">22</field><field name="sequence">22</field>
+            <field name="name">Loss of property under an employee's responsibility, in addition to replacing the lost item in cash or in kind.</field>
+        </record>
+        <record id="disciplinary_offense_23" model="hr.disciplinary.offense">
+            <field name="code">23</field><field name="sequence">23</field>
+            <field name="name">Neglect of duty: omission to carry out or perform assigned duties, functions or assignments.</field>
+        </record>
+        <record id="disciplinary_offense_24" model="hr.disciplinary.offense">
+            <field name="code">24</field><field name="sequence">24</field>
+            <field name="name">Failure to immediately report a personal injury during working hours or an accident involving ACME property.</field>
+        </record>
+        <record id="disciplinary_offense_25" model="hr.disciplinary.offense">
+            <field name="code">25</field><field name="sequence">25</field>
+            <field name="name">Failure to settle advances for travel, procurement, medical treatment or similar purposes within the time prescribed by ACME financial policies, in addition to salary recovery of the advance.</field>
+        </record>
+        <record id="disciplinary_offense_26" model="hr.disciplinary.offense">
+            <field name="code">26</field><field name="sequence">26</field><field name="is_other">True</field>
+            <field name="name">Other</field>
+        </record>
+
+        <!-- Offences 1-16: one defined occurrence, dismissal. -->
+        <record id="disciplinary_sanction_01_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_01"/><field name="occurrence">1</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+        <record id="disciplinary_sanction_02_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_02"/><field name="occurrence">1</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+        <record id="disciplinary_sanction_03_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_03"/><field name="occurrence">1</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+        <record id="disciplinary_sanction_04_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_04"/><field name="occurrence">1</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+        <record id="disciplinary_sanction_05_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_05"/><field name="occurrence">1</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+        <record id="disciplinary_sanction_06_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_06"/><field name="occurrence">1</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+        <record id="disciplinary_sanction_07_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_07"/><field name="occurrence">1</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+        <record id="disciplinary_sanction_08_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_08"/><field name="occurrence">1</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+        <record id="disciplinary_sanction_09_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_09"/><field name="occurrence">1</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+        <record id="disciplinary_sanction_10_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_10"/><field name="occurrence">1</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+        <record id="disciplinary_sanction_11_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_11"/><field name="occurrence">1</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+        <record id="disciplinary_sanction_12_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_12"/><field name="occurrence">1</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+        <record id="disciplinary_sanction_13_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_13"/><field name="occurrence">1</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+        <record id="disciplinary_sanction_14_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_14"/><field name="occurrence">1</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+        <record id="disciplinary_sanction_15_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_15"/><field name="occurrence">1</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+        <record id="disciplinary_sanction_16_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_16"/><field name="occurrence">1</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+
+        <record id="disciplinary_sanction_17_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_17"/><field name="occurrence">1</field><field name="recommendation">Final Written Warning and 15 days salary deduction</field><field name="warning_type">final_written</field><field name="salary_deduction_days">15</field><field name="action_type">final_written</field></record>
+        <record id="disciplinary_sanction_17_2" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_17"/><field name="occurrence">2</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+        <record id="disciplinary_sanction_18_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_18"/><field name="occurrence">1</field><field name="recommendation">Final Written Warning and 15 days salary deduction</field><field name="warning_type">final_written</field><field name="salary_deduction_days">15</field><field name="action_type">final_written</field></record>
+        <record id="disciplinary_sanction_18_2" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_18"/><field name="occurrence">2</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+
+        <record id="disciplinary_sanction_19_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_19"/><field name="occurrence">1</field><field name="recommendation">First Written Warning and 7 days salary deduction</field><field name="warning_type">first_written</field><field name="salary_deduction_days">7</field><field name="action_type">first_written</field></record>
+        <record id="disciplinary_sanction_19_2" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_19"/><field name="occurrence">2</field><field name="recommendation">Final Written Warning and 15 days salary deduction</field><field name="warning_type">final_written</field><field name="salary_deduction_days">15</field><field name="action_type">final_written</field></record>
+        <record id="disciplinary_sanction_19_3" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_19"/><field name="occurrence">3</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+        <record id="disciplinary_sanction_20_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_20"/><field name="occurrence">1</field><field name="recommendation">First Written Warning and 7 days salary deduction</field><field name="warning_type">first_written</field><field name="salary_deduction_days">7</field><field name="action_type">first_written</field></record>
+        <record id="disciplinary_sanction_20_2" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_20"/><field name="occurrence">2</field><field name="recommendation">Final Written Warning and 15 days salary deduction</field><field name="warning_type">final_written</field><field name="salary_deduction_days">15</field><field name="action_type">final_written</field></record>
+        <record id="disciplinary_sanction_20_3" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_20"/><field name="occurrence">3</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+
+        <record id="disciplinary_sanction_21_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_21"/><field name="occurrence">1</field><field name="recommendation">Advice, coaching and training</field></record>
+        <record id="disciplinary_sanction_21_2" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_21"/><field name="occurrence">2</field><field name="recommendation">Personal counselling; one-grade or one-step demotion, as appropriate</field><field name="action_type">demotion</field></record>
+        <record id="disciplinary_sanction_21_3" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_21"/><field name="occurrence">3</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+
+        <record id="disciplinary_sanction_22_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_22"/><field name="occurrence">1</field><field name="recommendation">First Written Warning</field><field name="warning_type">first_written</field><field name="action_type">first_written</field></record>
+        <record id="disciplinary_sanction_22_2" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_22"/><field name="occurrence">2</field><field name="recommendation">Second Written Warning and 7 days salary deduction</field><field name="warning_type">second_written</field><field name="salary_deduction_days">7</field><field name="action_type">second_written</field></record>
+        <record id="disciplinary_sanction_22_3" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_22"/><field name="occurrence">3</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+
+        <record id="disciplinary_sanction_23_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_23"/><field name="occurrence">1</field><field name="recommendation">First Written Warning</field><field name="warning_type">first_written</field><field name="action_type">first_written</field></record>
+        <record id="disciplinary_sanction_23_2" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_23"/><field name="occurrence">2</field><field name="recommendation">Second Written Warning and 7 days salary deduction</field><field name="warning_type">second_written</field><field name="salary_deduction_days">7</field><field name="action_type">second_written</field></record>
+        <record id="disciplinary_sanction_23_3" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_23"/><field name="occurrence">3</field><field name="recommendation">Final Written Warning and 15 days salary deduction</field><field name="warning_type">final_written</field><field name="salary_deduction_days">15</field><field name="action_type">final_written</field></record>
+        <record id="disciplinary_sanction_23_4" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_23"/><field name="occurrence">4</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+
+        <record id="disciplinary_sanction_24_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_24"/><field name="occurrence">1</field><field name="recommendation">First Written Warning</field><field name="warning_type">first_written</field><field name="action_type">first_written</field></record>
+        <record id="disciplinary_sanction_24_2" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_24"/><field name="occurrence">2</field><field name="recommendation">Second Written Warning and 7 days salary deduction</field><field name="warning_type">second_written</field><field name="salary_deduction_days">7</field><field name="action_type">second_written</field></record>
+        <record id="disciplinary_sanction_24_3" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_24"/><field name="occurrence">3</field><field name="recommendation">Final Written Warning and 15 days salary deduction</field><field name="warning_type">final_written</field><field name="salary_deduction_days">15</field><field name="action_type">final_written</field></record>
+        <record id="disciplinary_sanction_24_4" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_24"/><field name="occurrence">4</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+
+        <record id="disciplinary_sanction_25_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_25"/><field name="occurrence">1</field><field name="recommendation">First Written Warning</field><field name="warning_type">first_written</field><field name="action_type">first_written</field></record>
+        <record id="disciplinary_sanction_25_2" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_25"/><field name="occurrence">2</field><field name="recommendation">Second Written Warning and 7 days salary deduction</field><field name="warning_type">second_written</field><field name="salary_deduction_days">7</field><field name="action_type">second_written</field></record>
+        <record id="disciplinary_sanction_25_3" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_25"/><field name="occurrence">3</field><field name="recommendation">Final Written Warning and 15 days salary deduction</field><field name="warning_type">final_written</field><field name="salary_deduction_days">15</field><field name="action_type">final_written</field></record>
+        <record id="disciplinary_sanction_25_4" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_25"/><field name="occurrence">4</field><field name="recommendation">Dismissal</field><field name="action_type">dismissal</field></record>
+
+        <!-- Other keeps the occurrence choice but the recommendation is entered manually on the case. -->
+        <record id="disciplinary_sanction_26_1" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_26"/><field name="occurrence">1</field><field name="recommendation">Enter manually</field></record>
+        <record id="disciplinary_sanction_26_2" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_26"/><field name="occurrence">2</field><field name="recommendation">Enter manually</field></record>
+        <record id="disciplinary_sanction_26_3" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_26"/><field name="occurrence">3</field><field name="recommendation">Enter manually</field></record>
+        <record id="disciplinary_sanction_26_4" model="hr.disciplinary.sanction"><field name="offense_id" ref="disciplinary_offense_26"/><field name="occurrence">4</field><field name="recommendation">Enter manually</field></record>
+    </data>
+</odoo>
