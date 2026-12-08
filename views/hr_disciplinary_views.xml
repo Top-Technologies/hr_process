@@ -18,8 +18,9 @@
                             invisible="state != 'gm_review' or not can_gm_decide"/>
                     <button name="action_gm_reject" string="GM Reject" type="object"
                             invisible="state != 'gm_review' or not can_gm_decide"/>
-                    <button name="action_request_explanation" string="Request Explanation" type="object" class="btn-primary" invisible="state != 'draft' and (state != 'hr_review' or not can_hr_review)"/>
+                    <button name="action_request_explanation" string="Request Explanation" type="object" class="btn-primary" invisible="hearing_completed or (state != 'draft' and (state != 'hr_review' or not can_hr_review))"/>
                     <button name="action_proceed_inquiry" string="Proceed to Hearing" type="object" class="btn-primary" invisible="state != 'explanation'"/>
+                    <button name="action_return_to_hr_review" string="Complete Hearing / Submit to HR" type="object" class="btn-primary" invisible="state != 'inquiry' or not can_hr_review" groups="hr.group_hr_user"/>
                     <button name="action_decide_sanction" string="Approve Sanction" type="object" class="btn-warning" invisible="state != 'inquiry' or not is_department_warning" groups="hr.group_hr_user"/>
                     <button name="action_trigger_dismissal_clearance" string="Start Exit Clearance" type="object" class="btn-danger" invisible="state != 'decided' or action_type != 'dismissal' or not can_hr_review"/>
                     <button name="action_close_case" string="Close Case" type="object" class="btn-secondary" invisible="state != 'decided' or not can_hr_review"/>
@@ -116,6 +117,7 @@
                             <group>
                                 <field name="hearing_date" readonly="state in ('gm_review', 'decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"/>
                                 <field name="hearing_findings" readonly="state in ('gm_review', 'decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)" placeholder="Committee members, evidence reviewed, and final verdict recommendations..."/>
+                                <field name="hearing_completed" readonly="1"/>
                             </group>
                         </page>
                         <page string="Suspension &amp; Expiry Details" name="terms_tab">

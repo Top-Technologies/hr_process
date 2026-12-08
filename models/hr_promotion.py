@@ -132,6 +132,7 @@ class HrPromotion(models.Model):
                 vals.setdefault('current_job_title', employee.job_title or employee.job_id.name)
                 vals.setdefault('current_wage', employee.wage or 0.0)
                 vals.setdefault('new_wage', vals['current_wage'])
+                vals.setdefault('new_job_id', employee.job_id.id)
             for key, value in self._payroll_snapshot(employee, company).items():
                 vals.setdefault('current_' + key, value)
                 vals.setdefault('new_' + key, vals['current_' + key])
@@ -224,6 +225,8 @@ class HrPromotion(models.Model):
                 )
                 changes.setdefault('current_wage', wage)
                 changes.setdefault('new_wage', wage)
+                if employee != record.employee_id:
+                    changes.setdefault('new_job_id', employee.job_id.id if employee else False)
                 for key in PAYROLL_FIELDS:
                     changes.setdefault('current_' + key, snapshot.get(key, 0.0))
                     changes.setdefault('new_' + key, changes['current_' + key])
@@ -267,6 +270,7 @@ class HrPromotion(models.Model):
             self.current_job_title = self.employee_id.job_title or self.employee_id.job_id.name
             self.current_department_id = self.employee_id.department_id
             self.current_wage = self.employee_id.wage or 0.0
+            self.new_job_id = self.employee_id.job_id
             if not self.new_department_id:
                 self.new_department_id = self.employee_id.department_id
 

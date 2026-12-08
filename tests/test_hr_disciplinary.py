@@ -1,5 +1,5 @@
-from odoo import Command
-from odoo.exceptions import ValidationError
+from odoo import Command, fields
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests.common import TransactionCase
 
 
@@ -11,6 +11,7 @@ class TestDisciplinaryMatrixAndWorkflow(TransactionCase):
         company = cls.env.company
         base_user = cls.env.ref('base.group_user')
         hr_user_group = cls.env.ref('hr.group_hr_user')
+        hr_manager_group = cls.env.ref('hr.group_hr_manager')
         gm_group = cls.env.ref('hr_process.group_disciplinary_gm')
 
         cls.department_user = cls.env['res.users'].create({
@@ -25,7 +26,7 @@ class TestDisciplinaryMatrixAndWorkflow(TransactionCase):
             'login': 'disciplinary_hr_officer',
             'company_id': company.id,
             'company_ids': [Command.set(company.ids)],
-            'group_ids': [Command.set((base_user | hr_user_group).ids)],
+            'group_ids': [Command.set((base_user | hr_user_group | hr_manager_group).ids)],
         })
         cls.gm_user = cls.env['res.users'].create({
             'name': 'Disciplinary GM',
@@ -34,7 +35,7 @@ class TestDisciplinaryMatrixAndWorkflow(TransactionCase):
             'company_ids': [Command.set(company.ids)],
             'group_ids': [Command.set((base_user | gm_group).ids)],
         })
-        cls.head_employee = cls.env['hr.employee'].create({
+        cls.head_employee = cls.env['hr.employee'].with_user(cls.hr_user).create({
             'name': 'Department Head', 'company_id': company.id,
             'user_id': cls.department_user.id,
         })
@@ -46,7 +47,7 @@ class TestDisciplinaryMatrixAndWorkflow(TransactionCase):
             'name': 'Disciplinary Test Job', 'company_id': company.id,
             'description': '<p>Test job description</p>',
         })
-        cls.employee = cls.env['hr.employee'].create({
+        cls.employee = cls.env['hr.employee'].with_user(cls.hr_user).create({
             'name': 'Disciplinary Test Employee', 'company_id': company.id,
             'department_id': cls.department.id, 'parent_id': cls.head_employee.id,
             'job_id': cls.job.id,
@@ -98,6 +99,57 @@ class TestDisciplinaryMatrixAndWorkflow(TransactionCase):
         ))
         self.assertEqual(case.recommended_sanction, 'Written warning after HR review')
         self.assertEqual(case.recommended_salary_deduction_days, 2)
+
+
+    def _complete_hearing(self, case):
+        case.with_user(self.department_user).action_department_submit()
+        case.with_user(self.hr_user).action_request_explanation()
+        case.with_user(self.hr_user).write({'employee_explanation': 'Employee explanation recorded.'})
+        case.with_user(self.hr_user).action_proceed_inquiry()
+        case.with_user(self.hr_user).write({
+            'hearing_date': fields.Date.today(),
+            'hearing_findings': 'The committee reviewed the explanation and evidence.',
+        })
+        case.with_user(self.hr_user).action_return_to_hr_review()
+        self.assertEqual(case.state, 'hr_review')
+        self.assertTrue(case.hearing_completed)
+        with self.assertRaises(UserError):
+            case.with_user(self.hr_user).action_request_explanation()
+
+    def test_completed_hearing_to_hr_warning_final_approval(self):
+        offense = self.env.ref('hr_process.disciplinary_offense_19')
+        sanction = offense.sanction_ids.filtered(lambda item: item.occurrence == '1')
+        case = self.env['hr.disciplinary.action'].with_user(self.department_user).create(
+            self._case_values(offense, sanction, action_type='first_written')
+        )
+        self._complete_hearing(case)
+        case.with_user(self.hr_user).write({
+            'warning_date': fields.Date.today(),
+            'warning_reason': 'The first written warning is approved after the hearing.',
+            'signed_warning': 'c2lnbmVkIHdhcm5pbmc=',
+            'signed_warning_filename': 'signed-warning.txt',
+        })
+        case.with_user(self.hr_user).action_hr_record_warning()
+        self.assertEqual(case.state, 'closed')
+        self.assertEqual(case.hr_recorded_by_id, self.hr_user)
+        self.assertTrue(case.hearing_completed)
+
+    def test_completed_hearing_to_gm_final_approval(self):
+        offense = self.env.ref('hr_process.disciplinary_offense_01')
+        case = self.env['hr.disciplinary.action'].with_user(self.department_user).create(
+            self._case_values(offense, offense.sanction_ids, action_type='dismissal')
+        )
+        self._complete_hearing(case)
+        case.with_user(self.hr_user).action_hr_submit_gm()
+        self.assertEqual(case.state, 'gm_review')
+        gm_case = case.with_user(self.gm_user)
+        gm_case.write({'decision_reason': 'GM approves the action after reviewing hearing findings.'})
+        gm_case.action_gm_approve()
+        self.assertEqual(case.state, 'decided')
+        self.assertEqual(case.gm_decided_by_id, self.gm_user)
+        case.with_user(self.hr_user).action_close_case()
+        self.assertEqual(case.state, 'closed')
+        self.assertTrue(case.hearing_completed)
 
     def test_department_hr_gm_escalation(self):
         offense = self.env.ref('hr_process.disciplinary_offense_01')

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'HR Process: Employee Career & Lifecycle Management',
-    'version': '19.0.1.3.5',
+    'version': '19.0.1.3.8',
     'category': 'Human Resources',
     'summary': 'Employee Transfers, Promotions, Demotions, and Disciplinary Actions',
     'description': """

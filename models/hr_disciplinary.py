@@ -22,7 +22,7 @@ OCCURRENCES = [
 ]
 AUDIT_FIELDS = {
     'state', 'sanction_approved_by', 'department_submitted_by_id', 'hr_submitted_by_id',
-    'hr_recorded_by_id', 'gm_decided_by_id', 'decision_date',
+    'hr_recorded_by_id', 'gm_decided_by_id', 'decision_date', 'hearing_completed',
 }
 CASE_FIELDS = {
     'employee_id', 'company_id', 'incident_date', 'incident_description', 'offense_category',
@@ -127,6 +127,7 @@ class HrDisciplinaryAction(models.Model):
     employee_explanation = fields.Text(string='Employee Explanation / Defense', tracking=True)
     hearing_date = fields.Date(string='Hearing / Committee Date', tracking=True)
     hearing_findings = fields.Text(string='Investigation & Committee Findings', tracking=True)
+    hearing_completed = fields.Boolean(string='Hearing Completed', readonly=True, copy=False, tracking=True)
 
     suspension_days = fields.Integer(string='Suspension Duration (Days)', default=0)
     suspension_start = fields.Date(string='Suspension Start Date')
@@ -196,7 +197,7 @@ class HrDisciplinaryAction(models.Model):
         warnings = self.search([
             ('employee_id', 'in', self.employee_id.ids),
             ('company_id', 'in', self.company_id.ids),
-            ('state', 'in', ('decided', 'closed', 'cancelled')),
+            ('state', '!=', 'draft'),
         ], order='decision_date desc, warning_date desc, incident_date desc, id desc')
         for case in self:
             case.warning_history_ids = warnings.filtered(
@@ -463,6 +464,8 @@ class HrDisciplinaryAction(models.Model):
         self._check_stage(('draft', 'hr_review'))
         if self.state == 'hr_review':
             self._check_hr()
+            if self.hearing_completed:
+                raise UserError(_('An explanation cannot be requested again after the hearing is complete.'))
         super().write({'state': 'explanation'})
         self.message_post(body=_('Explanation formally requested from employee regarding the reported incident.'))
 
@@ -470,6 +473,15 @@ class HrDisciplinaryAction(models.Model):
         self._check_stage(('explanation',))
         super().write({'state': 'inquiry'})
         self.message_post(body=_('Explanation received. Case forwarded to Disciplinary Hearing / Committee.'))
+
+    def action_return_to_hr_review(self):
+        """Return a completed hearing to HR for the existing warning/GM decision paths."""
+        self._check_stage(('inquiry',))
+        self._check_hr()
+        if not self.hearing_date or not (self.hearing_findings or '').strip():
+            raise ValidationError(_('Enter the hearing date and findings before submitting the case to HR.'))
+        super().write({'state': 'hr_review', 'hearing_completed': True})
+        self.message_post(body=_('Hearing completed. Case returned to HR for action and approval.'))
 
     def action_decide_sanction(self):
         return self.action_hr_record_warning() if self.is_department_warning else self.action_hr_submit_gm()
