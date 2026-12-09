@@ -307,6 +307,8 @@ class HrPromotion(models.Model):
 
     def action_apply_career_change(self):
         """Apply new job title, position, and salary directly to employee profile and contract."""
+        if not self.env.user.has_group('base.group_system'):
+            raise AccessError(_('Only system administrators can apply promotion or demotion changes.'))
         for rec in self:
             if not rec.employee_id:
                 continue

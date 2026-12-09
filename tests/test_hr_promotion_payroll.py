@@ -1,3 +1,5 @@
+from odoo.exceptions import AccessError
+from odoo import Command
 from odoo.tests.common import TransactionCase
 
 
@@ -90,3 +92,15 @@ class TestPromotionPayrollAutofill(TransactionCase):
         self.assertTrue(expected.issubset(self.env['hr.promotion']._fields))
         self.assertNotIn('current_meal_allowance', self.env['hr.promotion']._fields)
         self.assertNotIn('current_advance_deduction', self.env['hr.promotion']._fields)
+
+    def test_only_system_administrators_can_apply_career_changes(self):
+        promotion = self._promotion()
+        regular_user = self.env['res.users'].create({
+            'name': 'Promotion Apply User',
+            'login': 'promotion_apply_user',
+            'company_id': self.env.company.id,
+            'company_ids': [Command.set(self.env.company.ids)],
+            'group_ids': [Command.set(self.env.ref('base.group_user').ids)],
+        })
+        with self.assertRaises(AccessError):
+            promotion.with_user(regular_user).action_apply_career_change()

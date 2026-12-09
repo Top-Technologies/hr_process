@@ -24,6 +24,10 @@ AUDIT_FIELDS = {
     'state', 'sanction_approved_by', 'department_submitted_by_id', 'hr_submitted_by_id',
     'hr_recorded_by_id', 'gm_decided_by_id', 'decision_date', 'hearing_completed',
 }
+GM_EDITABLE_FIELDS = {
+    'offense_id', 'other_offense_description', 'sanction_id', 'recommended_sanction',
+    'recommended_warning_type', 'recommended_salary_deduction_days', 'recommended_action_type', 'action_type',
+}
 CASE_FIELDS = {
     'employee_id', 'company_id', 'incident_date', 'incident_description', 'offense_category',
     'action_type', 'warning_date', 'department_approver_id', 'signed_warning', 'signed_warning_filename',
@@ -256,7 +260,9 @@ class HrDisciplinaryAction(models.Model):
     def _validate_offense_matrix(self):
         self.ensure_one()
         if not self.offense_id:
-            raise ValidationError(_('Select the type of offence.'))
+            if self.sanction_id:
+                raise ValidationError(_('Clear the occurrence when no offence is selected.'))
+            return
         if self.is_other_offense and not (self.other_offense_description or '').strip():
             raise ValidationError(_('Enter the Other Offence Description.'))
         if not self.sanction_id or self.sanction_id.offense_id != self.offense_id:
@@ -365,7 +371,15 @@ class HrDisciplinaryAction(models.Model):
             if not sanction or not target_offense or sanction.offense_id != target_offense:
                 raise ValidationError(_('The occurrence does not belong to the selected offence.'))
             if not target_offense.is_other:
-                vals.update(self._recommendation_values(sanction))
+                recommendations = self._recommendation_values(sanction)
+                gm_can_edit = bool(self) and all(
+                    case.state == 'gm_review' and case.can_gm_decide for case in self
+                )
+                if gm_can_edit:
+                    for field_name, value in recommendations.items():
+                        vals.setdefault(field_name, value)
+                else:
+                    vals.update(recommendations)
         edits = CASE_FIELDS.intersection(vals)
         if edits and self:
             self._lock_workflow()
@@ -375,14 +389,21 @@ class HrDisciplinaryAction(models.Model):
                         and edits <= {'warning_date', 'signed_warning', 'signed_warning_filename'}):
                     continue
                 if case.state in ('gm_review', 'decided', 'closed', 'cancelled', 'appealed'):
-                    if (case.state == 'gm_review' and case.can_gm_decide and edits == {'decision_reason'}):
+                    if (case.state == 'gm_review' and case.can_gm_decide
+                            and edits <= (GM_EDITABLE_FIELDS | {'decision_reason'})):
                         continue
                     raise AccessError(_('Case details are locked for the current stage.'))
                 if case.state == 'hr_review' and not case.can_hr_review:
                     raise AccessError(_('Only HR can edit a submitted case.'))
                 if case.state != 'draft' and edits.intersection({'employee_id', 'company_id'}):
                     raise AccessError(_('The employee and company are fixed after submission.'))
-        return super().write(vals)
+        gm_changed = bool(edits & GM_EDITABLE_FIELDS)
+        result = super().write(vals)
+        if gm_changed:
+            labels = ', '.join(self._fields[field_name].string for field_name in sorted(edits & GM_EDITABLE_FIELDS))
+            for case in self.filtered(lambda item: item.state == 'gm_review' and item.can_gm_decide):
+                case.message_post(body=_('GM updated before approval: %s', labels))
+        return result
 
     def _check_stage(self, states):
         self.ensure_one()
@@ -442,6 +463,8 @@ class HrDisciplinaryAction(models.Model):
         self._check_stage(('gm_review',))
         if not self.can_gm_decide:
             raise AccessError(_('Only a Disciplinary GM Approver can decide this case.'))
+        if not self.action_type:
+            raise ValidationError(_('Select the decided action before GM approval.'))
         if not (self.decision_reason or '').strip():
             raise ValidationError(_('Enter the GM decision reason.'))
 

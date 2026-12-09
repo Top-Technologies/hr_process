@@ -48,21 +48,34 @@
                         </group>
                         <group string="Offence &amp; Decided Action">
                             <field name="offense_category" invisible="1"/>
-                            <field name="offense_id" required="state == 'draft'"
-                                   readonly="state in ('gm_review', 'decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"
+                            <field name="offense_id"
+                                   readonly="(state == 'gm_review' and not can_gm_decide) or state in ('decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"
                                    options="{'no_create': True, 'no_open': True}"/>
                             <field name="is_other_offense" invisible="1"/>
                             <field name="other_offense_description" invisible="not is_other_offense"
                                    required="is_other_offense"
-                                   readonly="state in ('gm_review', 'decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"/>
-                            <field name="recommended_sanction" string="Manual Recommendation"
-                                   invisible="not is_other_offense" required="is_other_offense and state == 'draft'"
-                                   readonly="state in ('gm_review', 'decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"/>
-                            <field name="sanction_id" required="state == 'draft' and offense_id"
-                                   readonly="not offense_id or state in ('gm_review', 'decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"
+                                   readonly="(state == 'gm_review' and not can_gm_decide) or state in ('decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"/>
+                            <field name="sanction_id" string="Occurrence / Sanction"
+                                   required="state == 'draft' and offense_id"
+                                   readonly="(not offense_id and (state != 'gm_review' or not can_gm_decide)) or (state == 'gm_review' and not can_gm_decide) or state in ('decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"
                                    options="{'no_create': True, 'no_open': True}"/>
-                            <field name="action_type" readonly="state in ('gm_review', 'decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)" placeholder="Select Penalty..."/>
-                            <field name="sanction_approved_by"/>
+                            <field name="recommended_sanction" string="Recommended Sanction"
+                                   invisible="not offense_id and state != 'gm_review'"
+                                   required="is_other_offense and state == 'draft'"
+                                   readonly="(state == 'gm_review' and not can_gm_decide) or state in ('decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"/>
+                            <field name="recommended_warning_type" string="Warning Level"
+                                   invisible="not offense_id and state != 'gm_review'"
+                                   readonly="(state == 'gm_review' and not can_gm_decide) or state in ('decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"/>
+                            <field name="recommended_salary_deduction_days" string="Salary Deduction (Days)"
+                                   invisible="not offense_id and state != 'gm_review'"
+                                   readonly="(state == 'gm_review' and not can_gm_decide) or state in ('decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"/>
+                            <field name="recommended_action_type" string="Recommended Action"
+                                   invisible="not offense_id and state != 'gm_review'"
+                                   readonly="(state == 'gm_review' and not can_gm_decide) or state in ('decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"/>
+                            <field name="action_type" string="Decided Action"
+                                   readonly="(state == 'gm_review' and not can_gm_decide) or state in ('decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"
+                                   placeholder="Select Penalty..."/>
+                            <field name="sanction_approved_by" readonly="1"/>
                         </group>
                     </group>
                     <group string="Incident Details">

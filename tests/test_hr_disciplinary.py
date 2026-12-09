@@ -1,5 +1,5 @@
 from odoo import Command, fields
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase
 
 
@@ -143,8 +143,32 @@ class TestDisciplinaryMatrixAndWorkflow(TransactionCase):
         case.with_user(self.hr_user).action_hr_submit_gm()
         self.assertEqual(case.state, 'gm_review')
         gm_case = case.with_user(self.gm_user)
-        gm_case.write({'decision_reason': 'GM approves the action after reviewing hearing findings.'})
+        revised_offense = self.env.ref('hr_process.disciplinary_offense_19')
+        revised_occurrence = revised_offense.sanction_ids.filtered(lambda item: item.occurrence == '2')
+        history_before = gm_case.warning_history_ids.ids
+        gm_case.write({
+            'offense_id': revised_offense.id,
+            'sanction_id': revised_occurrence.id,
+            'recommended_sanction': 'GM adjusted sanction',
+            'recommended_warning_type': 'second_written',
+            'recommended_salary_deduction_days': 3,
+            'recommended_action_type': 'second_written',
+            'action_type': 'demotion',
+            'decision_reason': 'GM adjusts the decision after reviewing the hearing.',
+        })
+        self.assertEqual(gm_case.offense_id, revised_offense)
+        self.assertEqual(gm_case.sanction_id, revised_occurrence)
+        self.assertEqual(gm_case.action_type, 'demotion')
+        self.assertEqual(gm_case.recommended_warning_type, 'second_written')
+        self.assertTrue(gm_case.message_ids.filtered(
+            lambda message: 'GM updated before approval' in (message.body or '')
+        ))
         gm_case.action_gm_approve()
+        self.assertEqual(case.offense_id, revised_offense)
+        self.assertEqual(case.action_type, 'demotion')
+        self.assertEqual(case.warning_history_ids.ids, history_before)
+        with self.assertRaises(AccessError):
+            gm_case.write({'action_type': 'dismissal'})
         self.assertEqual(case.state, 'decided')
         self.assertEqual(case.gm_decided_by_id, self.gm_user)
         case.with_user(self.hr_user).action_close_case()
@@ -165,3 +189,18 @@ class TestDisciplinaryMatrixAndWorkflow(TransactionCase):
         gm_case.action_gm_approve()
         self.assertEqual(case.state, 'decided')
         self.assertEqual(case.gm_decided_by_id, self.gm_user)
+
+    def test_offence_type_is_optional_through_submission_and_gm_approval(self):
+        case = self.env['hr.disciplinary.action'].with_user(self.department_user).create({
+            'employee_id': self.employee.id,
+            'incident_description': 'Documented incident with no offence classification yet.',
+            'action_type': 'dismissal',
+        })
+        self.assertFalse(case.offense_id)
+        self._complete_hearing(case)
+        case.with_user(self.hr_user).action_hr_submit_gm()
+        gm_case = case.with_user(self.gm_user)
+        gm_case.write({'decision_reason': 'Approved while offence classification is omitted.'})
+        gm_case.action_gm_approve()
+        self.assertEqual(case.state, 'decided')
+        self.assertFalse(case.offense_id)
