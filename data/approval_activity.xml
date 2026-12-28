@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="activity_type_promotion_hr" model="mail.activity.type">
+        <field name="name">Career Change HR Approval</field>
+        <field name="res_model">hr.promotion</field>
+    </record>
+    <record id="activity_type_promotion_gm" model="mail.activity.type">
+        <field name="name">Career Change GM Approval</field>
+        <field name="res_model">hr.promotion</field>
+    </record>
+    <record id="activity_type_disciplinary_review" model="mail.activity.type">
+        <field name="name">Disciplinary case review</field>
+        <field name="res_model">hr.disciplinary.action</field>
+    </record>
+    <record id="activity_type_promotion_head" model="mail.activity.type">
+        <field name="name">Career Change Department Review</field>
+        <field name="res_model">hr.promotion</field>
+    </record>
+</odoo>

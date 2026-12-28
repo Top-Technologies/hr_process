@@ -7,11 +7,18 @@
         <field name="arch" type="xml">
             <form string="Promotion &amp; Demotion">
                 <header>
+                    <field name="can_edit_proposal" invisible="1"/>
+                    <field name="can_gm_approve" invisible="1"/>
+                    <field name="can_apply_change" invisible="1"/>
+                    <field name="can_reject" invisible="1"/>
                     <button name="action_submit" string="Submit to HR" type="object" class="btn-primary" invisible="state != 'draft'"/>
                     <button name="action_hr_validate" string="Validate (HR)" type="object" class="btn-primary" invisible="state != 'submitted'" groups="hr.group_hr_user"/>
-                    <button name="action_gm_approve" string="GM Approve" type="object" class="btn-success" invisible="state != 'hr_validated'" groups="hr.group_hr_manager"/>
-                    <button name="action_apply_career_change" string="Apply Changes" type="object" class="btn-success" invisible="state != 'approved'" groups="base.group_system"/>
-                    <button name="action_reject" string="Reject" type="object" class="btn-danger" invisible="state not in ('submitted', 'hr_validated')"/>
+                    <button name="action_gm_approve" string="GM Approve" type="object" class="btn-success" invisible="state != 'hr_validated' or not can_gm_approve"/>
+                    <button name="action_apply_career_change" string="Apply Changes" type="object" class="btn-success" invisible="not can_apply_change" groups="hr.group_hr_manager,base.group_system"/>
+                    <button name="action_reject" string="Reject" type="object" class="btn-danger"
+                            groups="hr.group_hr_user" invisible="state != 'submitted' or not can_reject"/>
+                    <button name="action_reject" string="Reject" type="object" class="btn-danger"
+                            invisible="state != 'hr_validated' or not can_gm_approve or not can_reject"/>
                     <button name="action_reset_draft" string="Reset to Draft" type="object" class="btn-secondary" invisible="state not in ('rejected', 'draft')"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,submitted,hr_validated,approved,applied"/>
                 </header>
@@ -22,7 +29,7 @@
                     </div>
                     <group>
                         <group string="Employee &amp; Type">
-                            <field name="employee_id"/>
+                            <field name="department_head_id" readonly="1"/><field name="employee_id" readonly="state != 'draft'"/>
                             <field name="company_id" invisible="1"/>
                             <field name="process_type" widget="radio"/>
                             <field name="effective_date"/>
@@ -30,6 +37,8 @@
                         <group string="Approval &amp; Audit">
                             <field name="approved_by_id"/>
                             <field name="approval_date"/>
+                            <field name="applied_by_id" invisible="state != 'applied'"/>
+                            <field name="applied_at" invisible="state != 'applied'"/>
                             <field name="currency_id" invisible="1"/>
                         </group>
                     </group>
@@ -50,25 +59,22 @@
                             <field name="current_cost_sharing_percentage" string="Cost Sharing" widget="percentage" readonly="1"/>
                         </group>
                         <group string="New Proposed Position &amp; Wage">
-                            <field name="new_department_id"/>
-                            <field name="new_job_id"/>
-                            <field name="new_job_title"/>
-                            <field name="new_wage" widget="monetary" readonly="state in ('applied', 'rejected')"/>
+                            <field name="new_department_id" readonly="not can_edit_proposal"/>
+                            <field name="new_job_id" readonly="not can_edit_proposal"/>
+                            <field name="new_job_title" readonly="not can_edit_proposal"/>
+                            <field name="new_wage" widget="monetary" readonly="not can_edit_proposal"/>
                             <field name="salary_change_percentage" widget="percentage"/>
-                            <field name="new_position_allowance" string="Position Allowance" readonly="state not in ('draft', 'submitted')"/>
-                            <field name="new_responsibility_allowance" string="Responsibility Allowance" readonly="state not in ('draft', 'submitted')"/>
-                            <field name="new_transportation_allowance" string="Transportation Allowance" readonly="state not in ('draft', 'submitted')"/>
-                            <field name="new_project_allowance" string="Project Allowance" readonly="state not in ('draft', 'submitted')"/>
-                            <field name="new_other_allowance" string="Other Allowance" readonly="state not in ('draft', 'submitted')"/>
-                            <field name="new_house_allowance" string="House Allowance" readonly="state not in ('draft', 'submitted')"/>
-                            <field name="new_social_contribution" string="Social Contribution Deduction" readonly="state not in ('draft', 'submitted')"/>
-                            <field name="new_other_deduction" string="Other Deduction" readonly="state not in ('draft', 'submitted')"/>
-                            <field name="new_cost_sharing_percentage" string="Cost Sharing" widget="percentage" readonly="state not in ('draft', 'submitted')"/>
+                            <field name="new_position_allowance" string="Position Allowance" readonly="not can_edit_proposal"/>
+                            <field name="new_responsibility_allowance" string="Responsibility Allowance" readonly="not can_edit_proposal"/>
+                            <field name="new_transportation_allowance" string="Transportation Allowance" readonly="not can_edit_proposal"/>
+                            <field name="new_project_allowance" string="Project Allowance" readonly="not can_edit_proposal"/>
+                            <field name="new_other_allowance" string="Other Allowance" readonly="not can_edit_proposal"/>
+                            <field name="new_house_allowance" string="House Allowance" readonly="not can_edit_proposal"/>
+                            <field name="new_social_contribution" string="Social Contribution Deduction" readonly="not can_edit_proposal"/>
+                            <field name="new_other_deduction" string="Other Deduction" readonly="not can_edit_proposal"/>
+                            <field name="new_cost_sharing_percentage" string="Cost Sharing" widget="percentage" readonly="not can_edit_proposal"/>
                         </group>
                     </group>
-                    <button name="action_load_payroll_values" type="object" string="Load Payroll Values"
-                            groups="hr.group_hr_user" class="btn-secondary"
-                            invisible="not id or state not in ('draft', 'submitted')"/>
                     <group string="Justification &amp; Appraisal">
                         <field name="justification" placeholder="State reason, KPI achievements, appraisal score, or organizational restructuring..."/>
                     </group>

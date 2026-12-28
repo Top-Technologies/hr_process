@@ -4,7 +4,12 @@
     <menuitem id="menu_hr_process_root" name="HR Processes" parent="hr.menu_hr_root" sequence="22"/>
 
     <!-- Sub-menus -->
-    <menuitem id="menu_hr_transfer" name="Transfers" parent="menu_hr_process_root" action="action_hr_transfer" sequence="10"/>
+    <record id="menu_hr_transfer" model="ir.ui.menu">
+        <field name="name">Transfers</field>
+        <field name="parent_id" ref="menu_hr_process_root"/>
+        <field name="action" ref="action_hr_transfer"/>
+        <field name="active" eval="False"/>
+    </record>
     <menuitem id="menu_hr_promotion" name="Promotions &amp; Demotions" parent="menu_hr_process_root" action="action_hr_promotion" sequence="20"/>
     <menuitem id="menu_hr_disciplinary" name="Disciplinary Actions" parent="menu_hr_process_root" action="action_hr_disciplinary" sequence="30"/>
 </odoo>

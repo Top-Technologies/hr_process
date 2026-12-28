@@ -1,0 +1,120 @@
+<odoo>
+  <record id="disciplinary_paper" model="report.paperformat">
+    <field name="name">Disciplinary forms</field>
+    <field name="format">A4</field>
+    <field name="orientation">Portrait</field>
+    <field name="margin_top">12</field>
+    <field name="margin_bottom">12</field>
+    <field name="margin_left">15</field>
+    <field name="margin_right">15</field>
+    <field name="dpi">96</field>
+  </record>
+  <record id="print_discipline_incident" model="ir.actions.report">
+    <field name="name">Employee Disciplinary Incident Report and Investigation</field>
+    <field name="model">hr.disciplinary.action</field>
+    <field name="binding_model_id" ref="model_hr_disciplinary_action"/>
+    <field name="binding_view_types">form</field>
+    <field name="paperformat_id" ref="disciplinary_paper"/>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">hr_process.discipline_incident</field>
+  </record>
+  <template id="discipline_incident">
+    <t t-call="web.html_container"><t t-foreach="docs" t-as="o">
+      <div class="article page" data-oe-model="hr.disciplinary.action" t-att-data-oe-id="o.id" style="font:11pt/1.35 Arial,sans-serif;color:#17324a">
+        <strong t-field="o.company_id"/><span style="float:right" t-field="o.name"/>
+        <h3 style="border-bottom:2px solid #246b72;padding:10px 0">Employee Disciplinary Incident Report and Investigation</h3>
+        <strong t-field="o.employee_id"/> · ID <span t-out="o.employee_id.id"/> · <span t-field="o.department_id"/> · <span t-field="o.job_id"/> · <span t-field="o.state"/>
+        <h5 style="background:#e4eff0;padding:5px;margin:10px 0 5px;page-break-after:avoid">A. Incident information</h5>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['incident_date'].string"/> <span t-field="o.incident_date"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['location'].string"/> <span t-field="o.location"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" >Reported By</strong> <span t-field="o.create_uid"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" >Report Date</strong> <span t-field="o.create_date"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['offense_category'].string"/> <span t-field="o.offense_category"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" >Type of Offence</strong> <span t-field="o.offense_name"/></div>
+        <div>Department Manager · <span t-field="o.department_head_id"/></div><t t-set="prior" t-value="o._prior_incidents()"/><strong>Prior cases</strong>
+        <div t-if="not prior">None recorded</div>
+        <div t-foreach="prior" t-as="h"><span t-field="h.name"/> · <span t-field="h.disciplinary_date"/> · <span t-field="h.offense_name"/> · <span t-field="h.sanction_display"/> · <span t-field="h.state"/></div>
+        <h5 style="background:#e4eff0;padding:5px;margin:10px 0 5px;page-break-after:avoid">B. Incident description</h5>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['incident_description'].string"/> <span t-field="o.incident_description"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['report_reason'].string"/> <span t-field="o.report_reason"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" >Supporting Evidence</strong> <span t-field="o.supporting_filename"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['witnesses'].string"/> <span t-field="o.witnesses"/></div>
+        <h5 style="background:#e4eff0;padding:5px;margin:10px 0 5px;page-break-after:avoid">C. Occurrence and severity</h5>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['severity'].string"/> <span t-field="o.severity"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['occurrence'].string"/> <span t-field="o.occurrence"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['recommended_sanction'].string"/> <span t-field="o.recommended_sanction"/></div>
+        <h5 style="background:#e4eff0;padding:5px;margin:10px 0 5px;page-break-after:avoid">D. Response and investigation</h5>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['heard'].string"/> <span t-field="o.heard"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['employee_explanation'].string"/> <span t-field="o.employee_explanation"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['hearing_date'].string"/> <span t-field="o.hearing_date"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['hearing_findings'].string"/> <span t-field="o.hearing_findings"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" >Investigation Document</strong> <span t-field="o.investigation_filename"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['conclusion'].string"/> <span t-field="o.conclusion"/></div>
+        <h5 style="background:#e4eff0;padding:5px;margin:10px 0 5px;page-break-after:avoid">E. Department and HR decision</h5>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['department_recommendation'].string"/> <span t-field="o.department_recommendation"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['hr_recommendation'].string"/> <span t-field="o.hr_recommendation"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['action_type'].string"/> <span t-field="o.action_type"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['proposed_days'].string"/> <span t-field="o.proposed_days"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['warning_reason'].string"/> <span t-field="o.warning_reason"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['warning_date'].string"/> <span t-field="o.warning_date"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" >Signed Warning</strong> <span t-field="o.signed_warning_filename"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['effective_date'].string"/> <span t-field="o.effective_date"/></div>
+        <h5 style="background:#e4eff0;padding:5px;margin:10px 0 5px;page-break-after:avoid">F. First-level review</h5>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" >Submitted By</strong> <span t-field="o.department_submitted_by_id"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['hr_recorded_by_id'].string"/> <span t-field="o.hr_recorded_by_id"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['hr_submitted_by_id'].string"/> <span t-field="o.hr_submitted_by_id"/></div>
+      </div>
+    </t></t>
+  </template>
+  <record id="print_discipline_decision" model="ir.actions.report">
+    <field name="name">Employee Disciplinary Escalation and Final Decision</field>
+    <field name="model">hr.disciplinary.action</field>
+    <field name="binding_model_id" ref="model_hr_disciplinary_action"/>
+    <field name="binding_view_types">form</field>
+    <field name="paperformat_id" ref="disciplinary_paper"/>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">hr_process.discipline_decision</field>
+  </record>
+  <template id="discipline_decision">
+    <t t-call="web.html_container"><t t-foreach="docs" t-as="o">
+      <div class="article page" data-oe-model="hr.disciplinary.action" t-att-data-oe-id="o.id" style="font:11pt/1.35 Arial,sans-serif;color:#17324a">
+        <strong t-field="o.company_id"/><span style="float:right" t-field="o.name"/>
+        <h3 style="border-bottom:2px solid #246b72;padding:10px 0">Employee Disciplinary Escalation and Final Decision</h3>
+        <strong t-field="o.employee_id"/> · ID <span t-out="o.employee_id.id"/> · <span t-field="o.department_id"/> · <span t-field="o.job_id"/> · <span t-field="o.state"/>
+        <h5 style="background:#e4eff0;padding:5px;margin:10px 0 5px;page-break-after:avoid">A. Case information</h5>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['incident_date'].string"/> <span t-field="o.incident_date"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['severity'].string"/> <span t-field="o.severity"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" >Type of Offence</strong> <span t-field="o.offense_name"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['occurrence'].string"/> <span t-field="o.occurrence"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['escalation_date'].string"/> <span t-field="o.escalation_date"/></div>
+        <div>Department Manager · <span t-field="o.department_head_id"/></div><t t-set="prior" t-value="o._prior_incidents()"/><strong>Prior cases</strong>
+        <div t-if="not prior">None recorded</div>
+        <div t-foreach="prior" t-as="h"><span t-field="h.name"/> · <span t-field="h.disciplinary_date"/> · <span t-field="h.offense_name"/> · <span t-field="h.sanction_display"/> · <span t-field="h.state"/></div>
+        <h5 style="background:#e4eff0;padding:5px;margin:10px 0 5px;page-break-after:avoid">B. Escalation justification</h5>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['department_recommendation'].string"/> <span t-field="o.department_recommendation"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['original_recommendation'].string"/> <span t-field="o.original_recommendation"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['hr_recommendation'].string"/> <span t-field="o.hr_recommendation"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['escalation_reason'].string"/> <span t-field="o.escalation_reason"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['hearing_findings'].string"/> <span t-field="o.hearing_findings"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['conclusion'].string"/> <span t-field="o.conclusion"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" >Supporting Evidence</strong> <span t-field="o.supporting_filename"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" >Investigation Document</strong> <span t-field="o.investigation_filename"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['hr_submitted_by_id'].string"/> <span t-field="o.hr_submitted_by_id"/></div>
+        <h5 style="background:#e4eff0;padding:5px;margin:10px 0 5px;page-break-after:avoid">C. General Manager decision</h5>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['decision_outcome'].string"/> <span t-field="o.decision_outcome"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['decision_reason'].string"/> <span t-field="o.decision_reason"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['approved_action'].string"/> <span t-field="o.approved_action"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['approved_days'].string"/> <span t-field="o.approved_days"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['effective_date'].string"/> <span t-field="o.effective_date"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['decision_date'].string"/> <span t-field="o.decision_date"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['gm_decided_by_id'].string"/> <span t-field="o.gm_decided_by_id"/></div>
+        <h5 style="background:#e4eff0;padding:5px;margin:10px 0 5px;page-break-after:avoid">D. Implementation and closure</h5>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['communication'].string"/> <span t-field="o.communication"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['acknowledgment'].string"/> <span t-field="o.acknowledgment"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['implementation'].string"/> <span t-field="o.implementation"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['payroll_note'].string"/> <span t-field="o.payroll_note"/></div>
+        <div style="padding:1px 0;page-break-inside:avoid"><strong style="display:inline-block;width:32%" t-out="o._fields['closed_on'].string"/> <span t-field="o.closed_on"/></div>
+      </div>
+    </t></t>
+  </template>
+</odoo>

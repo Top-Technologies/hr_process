@@ -63,7 +63,7 @@
                                 <field name="name"/>
                                 <field name="incident_date"/>
                                 <field name="offense_category"/>
-                                <field name="action_type" widget="badge"/>
+                                <field name="decided_action" widget="badge"/>
                                 <field name="warning_expiry_date"/>
                                 <field name="state" widget="badge"/>
                             </list>

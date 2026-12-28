@@ -10,12 +10,12 @@ class TestPromotionNewJobDefault(TransactionCase):
         cls.job_one = cls.env["hr.job"].create({
             "name": "Current Position One",
             "company_id": company.id,
-            "alias_name": "current-position-one-test",
+            **({"alias_name": "current-position-one-test"} if "alias_name" in cls.env["hr.job"]._fields else {}),
         })
         cls.job_two = cls.env["hr.job"].create({
             "name": "Current Position Two",
             "company_id": company.id,
-            "alias_name": "current-position-two-test",
+            **({"alias_name": "current-position-two-test"} if "alias_name" in cls.env["hr.job"]._fields else {}),
         })
         cls.employee_one = cls.env["hr.employee"].create({
             "name": "Promotion Job Default Employee One",

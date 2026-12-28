@@ -7,22 +7,22 @@
         <field name="arch" type="xml">
             <form string="Disciplinary Action">
                 <header>
-                    <button name="action_department_submit" string="Submit Warning to HR" type="object" class="btn-primary"
+                    <button name="action_department_submit" string="Submit Incident to HR" type="object" class="btn-primary"
                             invisible="state != 'draft' or not can_department_submit"/>
+                    <button name="action_hr_resolve" string="Record HR Decision" type="object"
+                            invisible="state != 'hr_review' or not can_hr_review or action_type not in ('none', 'corrective')"/>
                     <button name="action_hr_record_warning" string="Record Warning" type="object" class="btn-primary"
-                            invisible="state != 'hr_review' or not can_hr_review or not is_department_warning"/>
-                    <button name="action_hr_submit_gm" string="Beyond Department Authority → Submit to GM" type="object" class="btn-primary"
-                            invisible="state not in ('hr_review', 'inquiry') or not can_hr_review or not action_type
-                                       or (state == 'inquiry' and is_department_warning)"/>
+                            invisible="state != 'hr_review' or not can_hr_review or not is_department_warning or authority_status"/>
+                    <button name="action_hr_submit_gm" string="Escalate to GM" type="object" class="btn-primary" invisible="state != 'hr_review' or not can_hr_review"/>
+                    <button name="action_gm_return" string="Return for Investigation" type="object" invisible="state != 'gm_review' or not can_gm_decide"/>
                     <button name="action_gm_approve" string="GM Approve" type="object" class="btn-primary"
                             invisible="state != 'gm_review' or not can_gm_decide"/>
                     <button name="action_gm_reject" string="GM Reject" type="object"
                             invisible="state != 'gm_review' or not can_gm_decide"/>
-                    <button name="action_request_explanation" string="Request Explanation" type="object" class="btn-primary" invisible="hearing_completed or (state != 'draft' and (state != 'hr_review' or not can_hr_review))"/>
-                    <button name="action_proceed_inquiry" string="Proceed to Hearing" type="object" class="btn-primary" invisible="state != 'explanation'"/>
-                    <button name="action_return_to_hr_review" string="Complete Hearing / Submit to HR" type="object" class="btn-primary" invisible="state != 'inquiry' or not can_hr_review" groups="hr.group_hr_user"/>
-                    <button name="action_decide_sanction" string="Approve Sanction" type="object" class="btn-warning" invisible="state != 'inquiry' or not is_department_warning" groups="hr.group_hr_user"/>
-                    <button name="action_trigger_dismissal_clearance" string="Start Exit Clearance" type="object" class="btn-danger" invisible="state != 'decided' or action_type != 'dismissal' or not can_hr_review"/>
+                    <button name="action_request_explanation" string="Request Further Investigation" type="object" invisible="state != 'hr_review' or not can_hr_review"/>
+                    <button name="action_proceed_inquiry" string="Proceed to Hearing" type="object" invisible="state != 'explanation' or not can_hr_review"/>
+                    <button name="action_return_to_hr_review" string="Complete Investigation" type="object" invisible="state != 'inquiry' or not can_hr_review"/>
+                    <button name="action_trigger_dismissal_clearance" string="Start Exit Clearance" groups="hr.group_hr_manager" type="object" class="btn-danger" invisible="state != 'decided' or decided_action != 'dismissal' or not can_hr_review"/>
                     <button name="action_close_case" string="Close Case" type="object" class="btn-secondary" invisible="state != 'decided' or not can_hr_review"/>
                     <button name="action_cancel" string="Exonerate / Cancel" type="object" class="btn-outline-secondary" invisible="state != 'draft' and (state not in ('hr_review', 'explanation', 'inquiry') or not can_hr_review)"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,hr_review,explanation,inquiry,gm_review,decided,closed"/>
@@ -36,75 +36,45 @@
                         <label for="name" string="Incident Reference"/>
                         <h1><field name="name"/></h1>
                     </div>
+                    <notebook><page name="incident_report" string="Incident Report and Investigation">
+                    <group><field name="create_uid" string="Reported By"/><field name="create_date" string="Report Date"/>
+                    <field name="department_head_id" readonly="1"/></group>
                     <group>
-                        <group string="Employee &amp; Incident">
+                        <group>
                             <field name="employee_id" readonly="state != 'draft'"/>
-                            <field name="job_id" readonly="1"/>
-                            <field name="job_description" readonly="1" widget="html"/>
+                            <field name="company_id" invisible="1"/>
                             <field name="department_id"/>
                             <field name="manager_id"/>
-                            <field name="company_id" invisible="1"/>
-                            <field name="incident_date" readonly="state in ('gm_review', 'decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"/>
+                            <field name="job_id"/>
+                            <field name="job_description"/>
+                            <field name="create_uid" string="Reported By"/>
+                            <field name="create_date" string="Reported On"/>
+                                <field name="incident_date" readonly="state != 'draft' and (state not in ('hr_review','inquiry','explanation') or not can_hr_review)"/>
+                                <field name="location" readonly="state != 'draft' and (state not in ('hr_review','inquiry','explanation') or not can_hr_review)"/>
+                                <field name="offense_category" readonly="state != 'draft' and (state not in ('hr_review','inquiry','explanation') or not can_hr_review)"/>
                         </group>
-                        <group string="Offence &amp; Decided Action">
-                            <field name="offense_category" invisible="1"/>
-                            <field name="offense_id"
-                                   readonly="(state == 'gm_review' and not can_gm_decide) or state in ('decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"
-                                   options="{'no_create': True, 'no_open': True}"/>
+                        <group>
+                            <field name="hr_submitted_by_id"/>
                             <field name="is_other_offense" invisible="1"/>
-                            <field name="other_offense_description" invisible="not is_other_offense"
-                                   required="is_other_offense"
-                                   readonly="(state == 'gm_review' and not can_gm_decide) or state in ('decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"/>
-                            <field name="sanction_id" string="Occurrence / Sanction"
-                                   required="state == 'draft' and offense_id"
-                                   readonly="(not offense_id and (state != 'gm_review' or not can_gm_decide)) or (state == 'gm_review' and not can_gm_decide) or state in ('decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"
-                                   options="{'no_create': True, 'no_open': True}"/>
-                            <field name="recommended_sanction" string="Recommended Sanction"
-                                   invisible="not offense_id and state != 'gm_review'"
-                                   required="is_other_offense and state == 'draft'"
-                                   readonly="(state == 'gm_review' and not can_gm_decide) or state in ('decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"/>
-                            <field name="recommended_warning_type" string="Warning Level"
-                                   invisible="not offense_id and state != 'gm_review'"
-                                   readonly="(state == 'gm_review' and not can_gm_decide) or state in ('decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"/>
-                            <field name="recommended_salary_deduction_days" string="Salary Deduction (Days)"
-                                   invisible="not offense_id and state != 'gm_review'"
-                                   readonly="(state == 'gm_review' and not can_gm_decide) or state in ('decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"/>
-                            <field name="recommended_action_type" string="Recommended Action"
-                                   invisible="not offense_id and state != 'gm_review'"
-                                   readonly="(state == 'gm_review' and not can_gm_decide) or state in ('decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"/>
-                            <field name="action_type" string="Decided Action"
-                                   readonly="(state == 'gm_review' and not can_gm_decide) or state in ('decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"
-                                   placeholder="Select Penalty..."/>
-                            <field name="sanction_approved_by" readonly="1"/>
+                            <field name="offense_id" readonly="hr_submitted_by_id or (state != 'draft' and (state not in ('hr_review','inquiry','explanation') or not can_hr_review))" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="other_offense_description" invisible="not is_other_offense" required="is_other_offense" readonly="hr_submitted_by_id or (state != 'draft' and (state not in ('hr_review','inquiry','explanation') or not can_hr_review))"/>
+                            <field name="sanction_id" readonly="hr_submitted_by_id or not offense_id or (state != 'draft' and (state not in ('hr_review','inquiry','explanation') or not can_hr_review))" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="recommended_sanction" readonly="hr_submitted_by_id or not is_other_offense or (state != 'draft' and (state not in ('hr_review','inquiry','explanation') or not can_hr_review))"/>
+                            <field name="recommended_salary_deduction_days" readonly="hr_submitted_by_id or not is_other_offense or (state != 'draft' and (state not in ('hr_review','inquiry','explanation') or not can_hr_review))"/>
+                                <field name="action_type" readonly="state != 'draft' and (state not in ('hr_review','inquiry','explanation') or not can_hr_review)"/>
+                                <field name="proposed_days" readonly="state != 'draft' and (state not in ('hr_review','inquiry','explanation') or not can_hr_review)"/>
+                                <field name="department_recommendation" readonly="state != 'draft' and (state not in ('hr_review','inquiry','explanation') or not can_hr_review)"/>
+                            <field name="authority_status" string="Authority Review" invisible="not authority_status" class="text-warning"/>
                         </group>
                     </group>
-                    <group string="Incident Details">
-                        <field name="incident_description" readonly="state in ('gm_review', 'decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)" placeholder="Describe the policy violation, incident context, and witnesses..."/>
-                    </group>
+                    <group>
+                        <field name="supporting_filename" invisible="1"/>
+                        <field name="supporting_file" filename="supporting_filename"
+                               help="Required when submitting to HR. A signed warning is separate."
+                               readonly="state != 'draft' and (state != 'hr_review' or not can_hr_review)"/>
+                        <field name="severity" readonly="state != 'draft' and (state not in ('hr_review','inquiry','explanation') or not can_hr_review)"/><field name="report_reason" readonly="state != 'draft' and (state not in ('hr_review','inquiry','explanation') or not can_hr_review)"/><field name="incident_description" readonly="state != 'draft' and (state not in ('hr_review','inquiry','explanation') or not can_hr_review)"/>
+                                <field name="witnesses" readonly="state != 'draft' and (state not in ('hr_review','inquiry','explanation') or not can_hr_review)"/></group>
                     <notebook>
-                        <page string="Warning &amp; Approval" name="warning_approval_tab">
-                            <group>
-                                <group string="Warning Details"
-                                       invisible="action_type not in ('verbal', 'first_written', 'second_written', 'final_written')">
-                                    <field name="warning_date"
-                                           readonly="state in ('gm_review', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review) or (state == 'decided' and (not can_hr_review or not hr_submitted_by_id or (signed_warning and warning_date)))"/>
-                                    <field name="department_approver_id" readonly="state in ('gm_review', 'decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"/>
-                                    <field name="warning_reason" required="state == 'hr_review' and is_department_warning"
-                                           readonly="state in ('gm_review', 'decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"/>
-                                    <field name="signed_warning_filename" invisible="1"/>
-                                    <field name="signed_warning" filename="signed_warning_filename"
-                                           readonly="state in ('gm_review', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review) or (state == 'decided' and (not can_hr_review or not hr_submitted_by_id or (signed_warning and warning_date)))"/>
-                                </group>
-                                <group string="Approval History">
-                                    <field name="department_submitted_by_id"/>
-                                    <field name="hr_recorded_by_id"/>
-                                    <field name="hr_submitted_by_id"/>
-                                    <field name="gm_decided_by_id"/>
-                                    <field name="decision_date"/>
-                                    <field name="decision_reason" readonly="state != 'gm_review' or not can_gm_decide"/>
-                                </group>
-                            </group>
-                        </page>
                         <page string="Disciplinary History" name="warning_history_tab" invisible="not employee_id">
                             <field name="warning_history_ids" readonly="1" nolabel="1">
                                 <list create="0" edit="0" delete="0" default_order="disciplinary_date desc,id desc">
@@ -112,7 +82,11 @@
                                     <field name="disciplinary_date" string="Date"/>
                                     <field name="offense_name" string="Offence"/>
                                     <field name="occurrence"/>
-                                    <field name="sanction_display" string="Sanction"/>
+                                    <field name="issued_level"/>
+                                    <field name="department_approver_id"/>
+                                    <field name="decided_action"/>
+                                    <field name="expiry_status"/>
+                                    <field name="warning_expiry_date"/>
                                     <field name="history_reason" string="Reason"/>
                                     <field name="sanction_approved_by" string="Approved By"/>
                                     <field name="state" widget="badge"/>
@@ -121,38 +95,81 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Employee Defense &amp; Explanation" name="explanation_tab">
+                        <page string="Submission History" invisible="not submitted_file">
                             <group>
-                                <field name="employee_explanation" readonly="state in ('gm_review', 'decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)" placeholder="Record employee statement or defense submitted during inquiry..."/>
+                                <field name="department_submitted_by_id" string="Submitted By"/>
+                                <field name="submitted_filename" invisible="1"/>
+                                <field name="submitted_file" filename="submitted_filename" string="Original Supporting File"/>
                             </group>
                         </page>
-                        <page string="Hearing &amp; Committee Findings" name="hearing_tab">
+                        <page string="Warning" name="warning_approval_tab">
                             <group>
-                                <field name="hearing_date" readonly="state in ('gm_review', 'decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"/>
-                                <field name="hearing_findings" readonly="state in ('gm_review', 'decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)" placeholder="Committee members, evidence reviewed, and final verdict recommendations..."/>
-                                <field name="hearing_completed" readonly="1"/>
-                            </group>
-                        </page>
-                        <page string="Suspension &amp; Expiry Details" name="terms_tab">
-                            <group>
-                                <group string="Suspension (If Applicable)">
-                                    <field name="suspension_days" readonly="state in ('gm_review', 'decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"/>
-                                    <field name="suspension_start" readonly="state in ('gm_review', 'decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"/>
-                                    <field name="suspension_end" readonly="state in ('gm_review', 'decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"/>
+                                <group>
+                                <field name="issued_level" readonly="(state != 'draft' and (state not in ('hr_review','inquiry','explanation') or not can_hr_review)) or (state != 'draft' and signed_warning)"/>
+                                <field name="department_approver_id" readonly="1"/>
+                                <field name="warning_date" readonly="(state != 'draft' and signed_warning) or (state != 'draft' and (state not in ('hr_review','inquiry','explanation') or not can_hr_review)) and (state != 'decided' or not can_hr_review)"/>
+                                <field name="warning_reason" readonly="(state != 'draft' and signed_warning) or (state != 'draft' and (state not in ('hr_review','inquiry','explanation') or not can_hr_review)) and (state != 'decided' or not can_hr_review)"/>
+                                    <field name="signed_warning_filename" invisible="1"/>
+                                    <field name="signed_warning" filename="signed_warning_filename" readonly="(state != 'draft' and signed_warning) or ((state != 'draft' and (state not in ('hr_review','inquiry','explanation') or not can_hr_review)) and (state != 'decided' or not can_hr_review))"/>
                                 </group>
-                                <group string="Warning Validity &amp; Expiry">
-                                    <field name="warning_validity_months" readonly="state in ('gm_review', 'decided', 'closed', 'cancelled', 'appealed') or (state == 'hr_review' and not can_hr_review)"/>
+                                <group>
+                                <field name="warning_validity_months" readonly="state not in ('hr_review','inquiry','explanation') or not can_hr_review"/>
                                     <field name="warning_expiry_date"/>
+                                    <field name="expiry_status"/>
                                 </group>
                             </group>
+                        </page>
+                        <page string="Response &amp; Findings" name="hearing_tab">
+                            <group>
+                                <field name="employee_explanation" readonly="state not in ('hr_review','inquiry','explanation') or not can_hr_review"/>
+                                <field name="hearing_date" readonly="state not in ('hr_review','inquiry','explanation') or not can_hr_review"/>
+                                <field name="heard" readonly="state not in ('hr_review','inquiry','explanation') or not can_hr_review"/><field name="conclusion" readonly="state not in ('hr_review','inquiry','explanation') or not can_hr_review"/><field name="investigation_document" filename="investigation_filename" readonly="state not in ('hr_review','inquiry','explanation') or not can_hr_review"/><field name="investigation_filename" invisible="1"/><field name="hearing_findings" readonly="state not in ('hr_review','inquiry','explanation') or not can_hr_review"/></group>
+                            <p>Attach evidence and investigation documents in the case chatter.</p>
+                        </page>
+                        <page string="Suspension" name="terms_tab">
+                            <group>
+                                <field name="suspension_days" readonly="state not in ('hr_review','inquiry','explanation') or not can_hr_review"/>
+                                <field name="suspension_start" readonly="state not in ('hr_review','inquiry','explanation') or not can_hr_review"/>
+                                <field name="suspension_end" readonly="state not in ('hr_review','inquiry','explanation') or not can_hr_review"/></group>
                         </page>
                     </notebook>
-                </sheet>
+                    </page><page name="final_decision" string="Escalation and Final Decision">
+                    <group><field name="employee_id" readonly="1"/><field name="department_id" readonly="1"/>
+                    <field name="severity" readonly="1"/><field name="department_recommendation" readonly="1"/>
+                    <field name="hearing_findings" readonly="1"/></group>
+                    <group>
+                        <group string="HR Review">
+                            <field name="department_submitted_by_id"/>
+                            <field name="hr_recorded_by_id"/>
+                                <field name="hr_recommendation" readonly="state not in ('hr_review','inquiry','explanation') or not can_hr_review"/>
+                                <field name="escalation_reason" readonly="state not in ('hr_review','inquiry','explanation') or not can_hr_review"/>
+                            <field name="original_recommendation"/>
+                            <field name="escalation_date"/>
+                        </group>
+                        <group string="GM Decision">
+                                <field name="gm_action" readonly="state != 'gm_review' or not can_gm_decide"/>
+                                <field name="gm_days" readonly="state != 'gm_review' or not can_gm_decide"/>
+                                <field name="decision_reason" placeholder="Required for changes, rejection or return" readonly="state != 'gm_review' or not can_gm_decide"/>
+                                <field name="effective_date" readonly="state != 'gm_review' or not can_gm_decide"/>
+                            <field name="decision_outcome"/>
+                            <field name="decision_date"/>
+                            <field name="gm_decided_by_id"/>
+                        </group>
+                        <group string="Final Decision">
+                            <field name="decided_action" placeholder="Pending"/>
+                            <field name="approved_days" invisible="not decided_action"/>
+                            <field name="sanction_approved_by"/>
+                        </group>
+                        <group string="Communication &amp; Closure">
+                            <field name="acknowledgment" readonly="state != 'decided' or not can_hr_review"/><field name="implementation" readonly="state != 'decided' or not can_hr_review"/><field name="payroll_note" readonly="state != 'decided' or not can_hr_review"/><field name="communication" readonly="state != 'decided' or not can_hr_review"/>
+                            <field name="closed_on"/>
+                        </group>
+                    </group>
+                </page></notebook></sheet>
                 <chatter/>
             </form>
         </field>
     </record>
-
     <!-- Disciplinary List View -->
     <record id="view_hr_disciplinary_tree" model="ir.ui.view">
         <field name="name">hr.disciplinary.action.list</field>
@@ -164,10 +181,10 @@
                 <field name="incident_date"/>
                 <field name="offense_name" string="Offence"/>
                 <field name="occurrence"/>
-                <field name="action_type" widget="badge"
-                       decoration-info="action_type == 'verbal'"
-                       decoration-warning="action_type in ('first_written', 'second_written')"
-                       decoration-danger="action_type in ('final_written', 'suspension', 'demotion', 'dismissal')"/>
+                <field name="decided_action" widget="badge"
+                       decoration-info="decided_action == 'verbal'"
+                       decoration-warning="decided_action in ('first_written', 'second_written')"
+                       decoration-danger="decided_action in ('final_written', 'suspension', 'demotion', 'dismissal')"/>
                 <field name="state" widget="badge"
                        decoration-info="state in ('draft', 'explanation')"
                        decoration-warning="state in ('hr_review', 'inquiry', 'gm_review', 'decided')"
@@ -176,7 +193,6 @@
             </list>
         </field>
     </record>
-
     <record id="action_hr_disciplinary" model="ir.actions.act_window">
         <field name="name">Disciplinary Actions</field>
         <field name="res_model">hr.disciplinary.action</field>

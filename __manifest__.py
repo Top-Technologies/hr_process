@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'HR Process: Employee Career & Lifecycle Management',
-    'version': '19.0.1.3.9',
+    'version': '19.0.1.3.18',
     'category': 'Human Resources',
     'summary': 'Employee Transfers, Promotions, Demotions, and Disciplinary Actions',
     'description': """
@@ -36,16 +36,21 @@ Comprehensive module managing employee career transitions and internal HR proces
         'hr',
         'mail',
         'project',
+        'hr_payroll_sale_commission',
     ],
     'data': [
         'security/security.xml',
+        'views/res_company_views.xml',
         'security/ir.model.access.csv',
         'security/record_rules.xml',
+        'views/commission.xml',
         'data/hr_process_sequence.xml',
+        'data/approval_activity.xml',
         'data/hr_disciplinary_offense_data.xml',
         'views/hr_transfer_views.xml',
         'views/hr_promotion_views.xml',
         'views/hr_disciplinary_views.xml',
+        'views/disciplinary_reports.xml',
         'views/hr_employee_views.xml',
         'views/hr_process_menus.xml',
     ],

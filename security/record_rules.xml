@@ -77,6 +77,7 @@
             <field name="perm_unlink" eval="False"/>
         </record>
         <record id="rule_disciplinary_gm_read" model="ir.rule">
+            <field name="active" eval="False"/>
             <field name="name">Disciplinary: GM Cases and Warning History</field>
             <field name="model_id" ref="model_hr_disciplinary_action"/>
             <field name="groups" eval="[(4, ref('group_disciplinary_gm'))]"/>
@@ -89,6 +90,7 @@
             <field name="perm_unlink" eval="False"/>
         </record>
         <record id="rule_disciplinary_gm_write" model="ir.rule">
+            <field name="active" eval="False"/>
             <field name="name">Disciplinary: GM Decision</field>
             <field name="model_id" ref="model_hr_disciplinary_action"/>
             <field name="groups" eval="[(4, ref('group_disciplinary_gm'))]"/>
@@ -98,4 +100,46 @@
             <field name="perm_unlink" eval="False"/>
         </record>
     </data>
+        <record id="rule_process_career_head" model="ir.rule">
+            <field name="name">career_head</field>
+            <field name="model_id" ref="model_hr_promotion"/>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="domain_force">[('employee_id.department_id.manager_id.user_id','=',user.id)]</field>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="rule_process_career_gm" model="ir.rule">
+            <field name="name">career_gm</field>
+            <field name="model_id" ref="model_hr_promotion"/>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="domain_force">[('company_id.process_gm_id','=',user.id), ('state','in',['hr_validated','approved','applied','rejected'])]</field>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="rule_process_career_role" model="ir.rule">
+            <field name="active" eval="False"/>
+            <field name="name">career_role</field>
+            <field name="model_id" ref="model_hr_promotion"/>
+            <field name="groups" eval="[(4, ref('group_disciplinary_gm'))]"/>
+            <field name="domain_force">[('company_id.process_gm_id','=',False), ('state','in',['hr_validated','approved','applied','rejected'])]</field>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="rule_process_discipline_configured_gm" model="ir.rule">
+            <field name="name">discipline_configured_gm</field>
+            <field name="model_id" ref="model_hr_disciplinary_action"/>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="domain_force">[('company_id.process_gm_id','=',user.id),'|',('hr_submitted_by_id','!=',False),('gm_history_visible','=',True)]</field>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+    <record id="rule_career_apply_system_admin" model="ir.rule">
+        <field name="name">Career change: system administrator application access</field>
+        <field name="model_id" ref="model_hr_promotion"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system'))]"/>
+        <field name="domain_force">[('company_id','in',company_ids),('state','in',['approved','applied'])]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
 </odoo>

@@ -37,11 +37,11 @@ class HrEmployee(models.Model):
                 ('state', 'in', ['decided', 'closed']),
             ])
             is_suspended = any(
-                a.action_type == 'suspension' and a.suspension_start and a.suspension_end and a.suspension_start <= today <= a.suspension_end
+                a.decided_action == 'suspension' and a.suspension_start and a.suspension_end and a.suspension_start <= today <= a.suspension_end
                 for a in active_actions
             )
             has_active_warning = any(
-                a.action_type in ('first_written', 'second_written', 'final_written') and (not a.warning_expiry_date or a.warning_expiry_date >= today)
+                a.decided_action in ('first_written', 'second_written', 'final_written') and (not a.warning_expiry_date or a.warning_expiry_date >= today)
                 for a in active_actions
             )
 

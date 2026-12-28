@@ -1,5 +1,5 @@
-from odoo.exceptions import AccessError
 from odoo import Command
+from odoo.exceptions import AccessError
 from odoo.tests.common import TransactionCase
 
 
@@ -51,7 +51,7 @@ class TestPromotionPayrollAutofill(TransactionCase):
             'justification': 'Payroll autofill regression test',
         })
 
-    def test_studio_autofill_and_reload_button(self):
+    def test_studio_autofill_on_submission(self):
         promotion = self._promotion()
         self.assertEqual(promotion.current_department_id, self.employee.department_id)
         self.assertEqual(promotion.current_job_id, self.employee.job_id)
@@ -64,7 +64,7 @@ class TestPromotionPayrollAutofill(TransactionCase):
             'x_test_position_allowance': 1500.0,
             'x_test_cost_sharing_percentage': 10.0,
         })
-        promotion.action_load_payroll_values()
+        promotion.action_submit()
         self.assertEqual(promotion.current_position_allowance, 1500.0)
         self.assertEqual(promotion.new_position_allowance, 1500.0)
         self.assertEqual(promotion.current_cost_sharing_percentage, 10.0)
@@ -77,6 +77,15 @@ class TestPromotionPayrollAutofill(TransactionCase):
             'new_position_allowance': 1750.0,
             'new_cost_sharing_percentage': 12.5,
         })
+        gm = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Payroll test GM', 'login': 'promotion_payroll_test_gm',
+            'company_id': self.env.company.id, 'company_ids': [Command.set(self.env.company.ids)],
+            'group_ids': [Command.set(self.env.ref('base.group_user').ids)],
+        })
+        self.env.company.process_gm_id = gm
+        promotion.action_submit()
+        promotion.action_hr_validate()
+        promotion.with_user(gm).action_gm_approve()
         promotion.action_apply_career_change()
         self.assertEqual(self.employee.wage, 12000.0)
         self.assertEqual(self.employee.x_test_position_allowance, 1750.0)
@@ -93,14 +102,43 @@ class TestPromotionPayrollAutofill(TransactionCase):
         self.assertNotIn('current_meal_allowance', self.env['hr.promotion']._fields)
         self.assertNotIn('current_advance_deduction', self.env['hr.promotion']._fields)
 
-    def test_only_system_administrators_can_apply_career_changes(self):
-        promotion = self._promotion()
-        regular_user = self.env['res.users'].create({
-            'name': 'Promotion Apply User',
-            'login': 'promotion_apply_user',
-            'company_id': self.env.company.id,
-            'company_ids': [Command.set(self.env.company.ids)],
-            'group_ids': [Command.set(self.env.ref('base.group_user').ids)],
-        })
-        with self.assertRaises(AccessError):
-            promotion.with_user(regular_user).action_apply_career_change()
+
+    def test_only_managers_or_admins_apply_gm_approved_proposals_once(self):
+        company = self.env.company
+        User = self.env['res.users'].with_context(no_reset_password=True)
+
+        def account(role, group):
+            return User.create({
+                'name': role, 'login': role,
+                'company_id': company.id, 'company_ids': [Command.set(company.ids)],
+                'group_ids': [Command.set(self.env.ref(group).ids)],
+            })
+
+        officer = account('qa_apply_officer', 'hr.group_hr_user')
+        manager = account('qa_apply_manager', 'hr.group_hr_manager')
+        admin = account('qa_apply_admin', 'base.group_system')
+        self.assertFalse(admin.has_group('hr.group_hr_manager'))
+        gm = account('qa_apply_gm', 'base.group_user')
+        company.process_gm_id = gm
+        for kind, user, wage in [('promotion', manager, 12000), ('demotion', admin, 8000)]:
+            with self.subTest(kind=kind):
+                promotion = self._promotion()
+                promotion.write({'process_type': kind, 'new_wage': wage, 'new_position_allowance': 1600})
+                with self.assertRaises(AccessError):
+                    promotion.with_user(manager).action_apply_career_change()
+                promotion.action_submit()
+                promotion.action_hr_validate()
+                promotion.with_user(gm).action_gm_approve()
+                with self.assertRaises(AccessError):
+                    promotion.with_user(officer).action_apply_career_change()
+                for actor in (officer, manager, admin):
+                    with self.assertRaises(AccessError):
+                        promotion.with_user(actor).write({'state': 'applied'})
+                promotion.with_user(user).action_apply_career_change()
+                self.assertEqual(promotion.state, 'applied')
+                self.assertEqual(promotion.applied_by_id, user)
+                self.assertTrue(promotion.applied_at)
+                self.assertEqual(self.employee.wage, wage)
+                self.assertEqual(self.employee.x_test_position_allowance, 1600)
+                with self.assertRaises(AccessError):
+                    promotion.with_user(user).action_apply_career_change()

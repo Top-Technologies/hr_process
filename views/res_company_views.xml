@@ -1,0 +1,15 @@
+<odoo>
+    <record id="view_company_form_process_gm" model="ir.ui.view">
+        <field name="name">res.company.form.process.gm</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='email']" position="after">
+                <field name="process_gm_id" options="{'no_create': True}"
+                       domain="[('active','=',True), ('share','=',False), ('company_ids','in',[id])]"/>
+                <field name="process_ops_dgm_id" options="{'no_create': True}"
+                       domain="[('active','=',True), ('share','=',False), ('company_ids','in',[id])]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
